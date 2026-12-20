@@ -180,10 +180,11 @@ SCHWAB_FAIL_COOLDOWN_MAX_S = 900  # each failure in a row up to 15 min, so a Sch
 # and the studies never use it. Host and version are the server-to-server values; the map only sends GETs.
 WEBULL_API_BASE = "https://api.webull.com"
 WEBULL_API_VERSION = "v3"
-WEBULL_TICKERS = {"SPY", "QQQ"} | {t.strip().upper() for t in os.getenv("GEXLAB_WEBULL_TICKERS", "SPY,QQQ").split(",")
-                                    if t.strip()}
+WEBULL_TICKERS = {t.strip().upper() for t in os.getenv("GEXLAB_WEBULL_TICKERS", "SPY,QQQ,IWM").split(",")
+                  if t.strip()}
                                  # Tickers the live map may take from Webull when keys are set. ETFs and stocks only:
-                                 # Webull publishes no index level (SPX, NDX stay on Alpaca parity or Schwab).
+                                 # Webull publishes no index level (SPX, NDX stay on Alpaca parity or Schwab). IWM
+                                 # is the Russell 2000 ETF, the third liquid index ETF after SPY and QQQ.
 WEBULL_DISABLED = os.getenv("GEXLAB_WEBULL", "1").strip() == "0"    # GEXLAB_WEBULL=0 turns the source off.
 WEBULL_TIMEOUT_S = 15            # A chunked snapshot fetch takes a few seconds; 15 s fails a sick call fast.
 WEBULL_FAIL_COOLDOWN_S = 60      # After a Webull failure the map uses the fallback source for this long, doubling

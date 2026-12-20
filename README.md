@@ -71,7 +71,7 @@ your sign-in and the index you open. The app reads market data only: it calls no
 endpoint and never opens Schwab's streamer.
 
 **Webull** (optional, your account, REST only): only when you set Webull App Key and App Secret. Real-time
-option snapshots for the tickers in `WEBULL_TICKERS` (SPY and QQQ by default) and the underlying price, from
+option snapshots for the tickers in `WEBULL_TICKERS` (SPY, QQQ and IWM by default) and the underlying price, from
 `api.webull.com`. It receives your app key, the signature of each request and the ticker you open. Webull
 publishes no index level, so SPX and NDX stay with Schwab and Alpaca. The app reads market data only.
 
@@ -219,7 +219,7 @@ shortcut at the new folder.
 | `GEXLAB_SCHWAB_TICKERS` (environment variable, not `.env`) | Which indexes the live map takes from Schwab, `SPX,NDX` by default (indexes only). |
 | `WEBULL_APP_KEY`, `WEBULL_APP_SECRET` | Optional: real-time Webull option snapshots for the tickers in `WEBULL_TICKERS`. From [developer.webull.com](https://developer.webull.com) (OpenAPI Management > App Management). |
 | `WEBULL_ENV_FILE` (`.env` or environment variable) | Optional path to another app's `.env` that already holds Webull keys; used only when this `.env` sets no `WEBULL_APP_KEY`. |
-| `GEXLAB_WEBULL_TICKERS` (environment variable, not `.env`) | Which tickers the live map takes from Webull, `SPY,QQQ` by default (ETFs and stocks; Webull publishes no index level). |
+| `GEXLAB_WEBULL_TICKERS` (environment variable, not `.env`) | Which tickers the live map takes from Webull, `SPY,QQQ,IWM` by default (ETFs and stocks; Webull publishes no index level). |
 | `GEXLAB_WEBULL` (environment variable, not `.env`) | `0` turns the Webull source off even when keys are set. |
 | `GEXLAB_PORT` (environment variable, not `.env`) | Port for `launch.bat` and the web dev server's proxy, 8240 by default. Example: `set GEXLAB_PORT=8250` then `launch.bat`. For the manual start, pass the same number to `--port`. |
 | `GEXLAB_NO_BROWSER` (environment variable, not `.env`) | `1` stops `launch.bat` from opening your browser. |
@@ -260,12 +260,12 @@ source unlocks, whether it is connected, and how to connect it.
 | Alpaca (required) | A free Alpaca account and its API keys | SPY, QQQ, stocks, SPX | 15 min on the free plan, real time on OPRA | Free, OPRA plan paid |
 | Schwab (optional) | A Schwab brokerage account and a Schwab developer app | Real-time SPX and NDX | Real time | Free with the account |
 | OCC (automatic) | Nothing | Open interest for Alpaca chains | Prior session | Free |
-| Webull (optional) | A Webull developer app (App Key and App Secret) and a market-data entitlement on it | Real-time option snapshots for SPY and QQQ | Real time | Free with the account, option data needs an entitlement |
+| Webull (optional) | A Webull developer app (App Key and App Secret) and a market-data entitlement on it | Real-time option snapshots for SPY, QQQ and IWM | Real time | Free with the account, option data needs an entitlement |
 | Cboe (automatic) | Nothing | NDX when Schwab is off (blocked since Nov 20, 2026) | About 15 min | Free |
 
 The live map uses Schwab for SPX and NDX whenever it is connected, and falls back to Alpaca (SPX) or Cboe
 (NDX) when it is not, saying so on the map. Webull, when its keys are set, serves the tickers in
-`WEBULL_TICKERS` (SPY and QQQ by default) and falls back to Alpaca the same way. SPX has two working sources, so its row in the panel has a
+`WEBULL_TICKERS` (SPY, QQQ and IWM by default) and falls back to Alpaca the same way. SPX has two working sources, so its row in the panel has a
 picker: **Auto** (Schwab while connected, the default), **Schwab** or **Alpaca**. The lab saves the choice,
 and the map switches at once.
 

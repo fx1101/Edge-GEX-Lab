@@ -77,7 +77,8 @@ class _FakeClient:
             return _Resp(401, {"error": "signature does not match"})
         self.calls.append(url)
         if "/stocks/snapshots" in path:
-            return _Resp(200, [{"symbol": "SPY", "price": "700.0",
+            sym = params.get("symbols", "SPY").split(",")[0]
+            return _Resp(200, [{"symbol": sym, "price": "700.0",
                                 "last_trade_time": int(_now().timestamp() * 1000)}])
         return _Resp(200, [{"symbol": s, "bid": "2.10", "ask": "2.20", "openInterest": "1500", "volume": "400",
                             "impliedVolatility": "18.5", "quoteTime": int(_now().timestamp() * 1000)}

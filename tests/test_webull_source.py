@@ -326,3 +326,17 @@ def test_smoke_script_says_what_is_missing_without_keys(monkeypatch, capsys):
     assert smoke.main(["SPY"]) == 1
     out = capsys.readouterr().out
     assert "no WEBULL_APP_KEY" in out and ".env" in out
+
+
+def test_webull_tickers_include_iwm_and_the_env_override_wins(monkeypatch):
+    assert {"SPY", "QQQ", "IWM"} <= config.WEBULL_TICKERS
+    # the override replaces the default list, so a user can narrow or widen it
+    import importlib
+    monkeypatch.setenv("GEXLAB_WEBULL_TICKERS", "SPY,AAPL")
+    from gexlab import config as cfg
+    reloaded = importlib.reload(cfg)
+    try:
+        assert reloaded.WEBULL_TICKERS == {"SPY", "AAPL"}
+    finally:
+        monkeypatch.delenv("GEXLAB_WEBULL_TICKERS", raising=False)
+        importlib.reload(cfg)
