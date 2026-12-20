@@ -298,3 +298,31 @@ def test_map_payload_names_the_webull_feed_and_open_interest(monkeypatch):
     assert config.FEED_LABELS[ch.feed] == "Webull OpenAPI quotes"
     payload = service._oi_source_payload(ch)
     assert payload["kind"] == "webull" and payload["label"] and payload["oi_date"]
+
+
+# ---------------------------------------------------------------- the smoke script
+
+def test_smoke_script_demo_passes_and_prints_every_check(capsys):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("smoke_webull", Path(__file__).resolve().parent.parent
+                                                 / "tools" / "smoke_webull.py")
+    smoke = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    assert smoke.main(["--demo", "SPY"]) == 0
+    out = capsys.readouterr().out
+    for check in ("keys", "state", "signature", "spot", "chain", "map"):
+        assert f"] {check}" in out, check
+    assert "all checks passed" in out and "demo-secret" not in out and "demo-key" not in out
+
+
+def test_smoke_script_says_what_is_missing_without_keys(monkeypatch, capsys):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("smoke_webull", Path(__file__).resolve().parent.parent
+                                                 / "tools" / "smoke_webull.py")
+    smoke = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    assert smoke.main(["SPY"]) == 1
+    out = capsys.readouterr().out
+    assert "no WEBULL_APP_KEY" in out and ".env" in out

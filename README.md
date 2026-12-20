@@ -294,6 +294,20 @@ its walls; QQQ carries most of the Nasdaq 100's option gamma.
 The Schwab sign-in and API calls are built on [Schwabdev](https://github.com/tylerebowers/Schwabdev) (MIT).
 The recorder and the studies never use Schwab: their sources stay fixed whatever you connect.
 
+### Connect Webull (optional)
+
+1. At [developer.webull.com](https://developer.webull.com), open **OpenAPI Management > App Management** and
+   apply for an App Key and App Secret. Option snapshots need a market-data entitlement on the key.
+2. Put them in `.env` as `WEBULL_APP_KEY` and `WEBULL_APP_SECRET`, then restart the lab.
+3. Check the first live call before you rely on it:
+
+   ```bash
+   .venv/bin/python tools/smoke_webull.py SPY
+   ```
+
+   It prints one line per check (keys, state, signature, spot, symbol list, chain, map) and the HTTP answer
+   when Webull refuses. `--demo` runs the same checks on a fake transport, with no keys and no network.
+
 ## thinkorswim levels (TOS button)
 
 The **TOS** button next to Index / Futures copies a thinkScript study with today's 0DTE call wall, put
