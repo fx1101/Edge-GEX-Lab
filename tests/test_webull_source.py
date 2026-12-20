@@ -340,3 +340,35 @@ def test_webull_tickers_include_iwm_and_the_env_override_wins(monkeypatch):
     finally:
         monkeypatch.delenv("GEXLAB_WEBULL_TICKERS", raising=False)
         importlib.reload(cfg)
+
+def test_a_401_carries_webulls_own_message(monkeypatch):
+    """Webull's 401 body names the cause (unknown App Key or wrong host, bad signature, bad timestamp, missing
+    token); the source passes that message through and never the App Secret."""
+    keys(monkeypatch)
+
+    class Reply:
+        status_code = 401
+        text = '{"message": "Header x-signature is invalid."}'
+
+        def json(self):
+            return {"message": "Header x-signature is invalid."}
+
+    class Client401:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, params=None, headers=None):
+            return Reply()
+
+    monkeypatch.setattr(webull.httpx, "Client", Client401)
+    monkeypatch.setattr(webull, "_symbols_for_window", lambda *a, **k: ["SPY261127C00700000"])
+    with pytest.raises(SourceError) as e:
+        webull.fetch_chain("SPY", AS_OF, CAL)
+    assert "HTTP 401" in str(e.value) and "x-signature is invalid" in str(e.value)
+    assert "test-secret" not in str(e.value)

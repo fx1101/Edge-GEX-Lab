@@ -171,6 +171,22 @@ def _signed_headers(creds: WebullCreds, path: str, query: dict[str, str], host: 
             "x-signature-nonce": nonce, "x-version": config.WEBULL_API_VERSION}
 
 
+def _why_401(r) -> str:
+    """Webull's own 401 message (the FAQ lists four: unknown App Key or wrong host, bad signature, bad timestamp,
+    missing token). It is the only way to tell a wrong App Secret from a key sent to the wrong environment, so it
+    is read from the body and passed through; it never contains the secret."""
+    try:
+        j = r.json()
+    except ValueError:
+        return r.text.strip()[:200] or "no message"
+    if isinstance(j, dict):
+        for k in ("message", "error_message", "error_description", "error", "error_code"):
+            v = j.get(k)
+            if v:
+                return str(v)[:200]
+    return str(j)[:200]
+
+
 def _get(path: str, query: dict[str, str], creds: WebullCreds, client: httpx.Client,
          scope: str) -> list:
     """One signed GET against the Webull API host. Raises SourceError on any non-200."""
@@ -181,7 +197,7 @@ def _get(path: str, query: dict[str, str], creds: WebullCreds, client: httpx.Cli
     except httpx.HTTPError as e:
         raise SourceError(f"Webull request failed ({type(e).__name__})") from None
     if r.status_code == 401:
-        raise SourceError("Webull rejected the App Key (HTTP 401)", status=401)
+        raise SourceError("Webull rejected the credentials (HTTP 401): " + _why_401(r), status=401)
     if r.status_code == 417:
         raise SourceError("Webull refused the request (HTTP 417): check the App Key's market-data entitlement",
                           status=417)

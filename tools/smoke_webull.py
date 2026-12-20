@@ -141,6 +141,13 @@ def run(ticker: str, demo: bool) -> int:
             _print("signature", True, "Webull accepted a signed request (HTTP 200 on the stock snapshot)")
         except SourceError as e:
             _print("signature", False, f"{e}")
+            if getattr(e, "status", None) == 401:
+                print("          Webull's 401 messages: 'Invalid credentials' = the App Key is not known on this "
+                      "host (a paperTrade/sandbox key sent to production, or the other way round); "
+                      "'x-signature is invalid' = wrong App Secret, or spaces pasted with it; "
+                      "'x-timestamp is invalid' = the computer's clock; "
+                      "'x-access-token is missing' = 2FA is on for this App Key (see README, Connect Webull).")
+                print(f"          host used: {config.WEBULL_API_BASE}  (set WEBULL_API_BASE for a sandbox key)")
             return 1
         except Exception as e:  # noqa: BLE001
             _print("signature", False, f"unexpected {type(e).__name__}: {e}")
