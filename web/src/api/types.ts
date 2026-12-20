@@ -224,7 +224,7 @@ export interface Dex {
 }
 
 export interface OiSource {
-  kind: "occ" | "cboe" | "alpaca" | "schwab" | null;
+  kind: "occ" | "cboe" | "alpaca" | "schwab" | "webull" | null;
   label: string | null;
   /** inferred: Cboe date inferred as the prior session; matches_alpaca: Cboe numbers equal Alpaca's dated OI; reported: Alpaca. */
   basis: "inferred" | "matches_alpaca" | "reported" | null;
